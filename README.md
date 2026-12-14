@@ -83,23 +83,19 @@ test/statistik_test.dart
 
 ## Screenshot
 
-Bukti tampilan aplikasi pada emulator Android. File gambar disimpan di `docs/screenshots/`.
+Tampilan aplikasi MyMovieList pada emulator Pixel 6 (Android 14).
 
 | Beranda | Daftar Film |
 | --- | --- |
-| <img src="docs/screenshots/01_beranda.png" width="240" alt="Beranda"> | <img src="docs/screenshots/02_daftar_film.png" width="240" alt="Daftar Film"> |
+| <img src="docs/screenshots/01_beranda.png" width="240"> | <img src="docs/screenshots/02_daftar_film.png" width="240"> |
 
 | Tambah Film | Detail Film |
 | --- | --- |
-| <img src="docs/screenshots/03_tambah_film.png" width="240" alt="Tambah Film"> | <img src="docs/screenshots/04_detail_film.png" width="240" alt="Detail Film"> |
+| <img src="docs/screenshots/03_tambah_film.png" width="240"> | <img src="docs/screenshots/04_detail_film.png" width="240"> |
 
-| Edit Film | Profil |
+| Profil | Kamera |
 | --- | --- |
-| <img src="docs/screenshots/05_edit_film.png" width="240" alt="Edit Film"> | <img src="docs/screenshots/06_profil.png" width="240" alt="Profil"> |
-
-| Kamera | Poster Film |
-| --- | --- |
-| <img src="docs/screenshots/07_kamera.png" width="240" alt="Kamera"> | <img src="docs/screenshots/08_poster_film.png" width="240" alt="Poster Film"> |
+| <img src="docs/screenshots/06_profil.png" width="240"> | <img src="docs/screenshots/07_kamera.png" width="240"> |
 
 ## Referensi / credit
 
