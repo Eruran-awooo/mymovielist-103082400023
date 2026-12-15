@@ -29,9 +29,21 @@ class _ProfilPageState extends State<ProfilPage> {
           {TextInputType? keyboard}) =>
       Padding(
         padding: const EdgeInsets.only(bottom: 12),
-        child: TextField(
+        child: TextFormField(
             controller: c,
             keyboardType: keyboard,
+            autovalidateMode: AutovalidateMode.onUserInteractionIfError,
+            validator: (value) {
+              final teks = (value ?? '').trim();
+              if (teks.isEmpty) return '$label wajib diisi';
+              if (c == nim && !GetUtils.isNumericOnly(teks)) {
+                return 'NIM hanya boleh berisi angka';
+              }
+              if (c == email && !GetUtils.isEmail(teks)) {
+                return 'Format email tidak valid';
+              }
+              return null;
+            },
             decoration: InputDecoration(
                 labelText: label,
                 prefixIcon: Icon(icon),
@@ -55,6 +67,7 @@ class _ProfilPageState extends State<ProfilPage> {
                   width: double.infinity,
                   child: FilledButton(
                       onPressed: () {
+                        if (!formKey.currentState!.validate()) return;
                         profil.value =
                             '${nama.text.trim()}\n${nim.text.trim()} | ${kelas.text.trim()}\n${email.text.trim()}';
                         Get.snackbar(
