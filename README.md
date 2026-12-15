@@ -24,7 +24,7 @@ Data film dan profil masih in-memory; akan hilang setelah aplikasi ditutup penuh
 ## Tech stack
 
 - Flutter 3.47.4 dan Dart 3.13.3
-- GetX 4.7.2
+- GetX 4.7.3
 - Camera 0.10.6
 - flutter_test
 - Android Emulator Pixel 6 (Android 14, API 34)
