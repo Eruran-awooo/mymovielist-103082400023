@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../utils/navigasi.dart';
 import '../controllers/film_controller.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:path/path.dart' as p;
 
 // Mengelola preview, pergantian kamera, dan pengambilan foto poster.
 class KameraFilmPage extends StatefulWidget {
@@ -145,8 +147,58 @@ class _KameraFilmPageState extends State<KameraFilmPage>
       isScrollControlled: true,
     );
     if (gunakan == true && mounted) {
-      c.setPosterPath(widget.id, path);
-      await kembali();
+      sibuk.value = true;
+
+      try {
+        final direktori = await getApplicationDocumentsDirectory();
+
+        final folderPoster = Directory(
+          p.join(direktori.path, 'poster_film'),
+        );
+
+        await folderPoster.create(recursive: true);
+
+        final namaFile = 'poster_${DateTime.now().microsecondsSinceEpoch}.jpg';
+
+        final lokasiBaru = p.join(
+          folderPoster.path,
+          namaFile,
+        );
+
+        final filePoster = await File(path).copy(lokasiBaru);
+
+        final berhasil = await c.setPosterPath(
+          widget.id,
+          filePoster.path,
+        );
+
+        if (!berhasil) {
+          await filePoster.delete();
+          throw StateError('Gagal menyimpan poster ke database.');
+        }
+
+        if (mounted) {
+          await kembali();
+
+          Get.snackbar(
+            'Berhasil',
+            'Poster film berhasil disimpan.',
+            backgroundColor: Colors.green.shade100,
+          );
+        }
+      } catch (e) {
+        debugPrint('Gagal menyimpan poster: $e');
+
+        if (mounted) {
+          Get.snackbar(
+            'Gagal',
+            'Poster film gagal disimpan.',
+            backgroundColor: Colors.red.shade100,
+          );
+        }
+      } finally {
+        if (mounted) sibuk.value = false;
+      }
     }
   }
 
