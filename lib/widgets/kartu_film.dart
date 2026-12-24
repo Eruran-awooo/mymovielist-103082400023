@@ -21,17 +21,20 @@ class PosterFilm extends StatelessWidget {
 }
 
 class KartuFilm extends StatelessWidget {
-  const KartuFilm(
-      {super.key,
-      required this.film,
-      required this.onTap,
-      this.onLongPress,
-      this.onDoubleTap,
-      this.horizontal = false});
+  const KartuFilm({
+    super.key,
+    required this.film,
+    required this.onTap,
+    this.onLongPress,
+    this.onDoubleTap,
+    this.onEdit,
+    this.horizontal = false,
+  });
   final Film film;
   final VoidCallback onTap;
   final VoidCallback? onLongPress;
   final VoidCallback? onDoubleTap;
+  final VoidCallback? onEdit;
   final bool horizontal;
 
   @override
@@ -75,7 +78,22 @@ class KartuFilm extends StatelessWidget {
                       child: PosterFilm(path: film.posterPath)),
                   const SizedBox(width: 12),
                   Expanded(child: info),
-                  const Icon(Icons.chevron_right),
+                  IconButton(
+                    tooltip: 'Edit',
+                    icon: const Icon(
+                      Icons.edit,
+                      color: Colors.blue,
+                    ),
+                    onPressed: onEdit ?? onLongPress,
+                  ),
+                  IconButton(
+                    tooltip: 'Hapus',
+                    icon: const Icon(
+                      Icons.delete,
+                      color: Colors.red,
+                    ),
+                    onPressed: onDoubleTap,
+                  ),
                 ])),
       ),
     );
