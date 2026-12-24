@@ -15,32 +15,82 @@ class FilmListPage extends StatelessWidget {
 
   void bukaForm() {
     final c = Get.find<FilmController>();
-    Get.dialog<void>(AlertDialog(
-      title: const Text('Tambah Film'),
-      content: SingleChildScrollView(child: FormFilm(onSimpan: (film) async {
-        c.tambahFilm(film);
-        await kembali();
-        Get.snackbar('Berhasil', 'Film berhasil ditambahkan.',
-            backgroundColor: Colors.green.shade100);
-      })),
-    ));
+    bool menyimpan = false;
+
+    Get.dialog<void>(
+      AlertDialog(
+        title: const Text('Tambah Film'),
+        content: SingleChildScrollView(
+          child: FormFilm(
+            onSimpan: (film) async {
+              if (menyimpan) return;
+
+              menyimpan = true;
+              final berhasil = await c.tambahFilm(film);
+              menyimpan = false;
+
+              if (berhasil) {
+                if (Get.isDialogOpen == true) {
+                  await kembali();
+                }
+
+                Get.snackbar(
+                  'Berhasil',
+                  'Film berhasil ditambahkan.',
+                  backgroundColor: Colors.green.shade100,
+                );
+              } else {
+                Get.snackbar(
+                  'Gagal',
+                  'Film gagal disimpan ke database.',
+                  backgroundColor: Colors.red.shade100,
+                );
+              }
+            },
+          ),
+        ),
+      ),
+    );
   }
 
   Future<void> konfirmasiHapus(Film film) async {
     final c = Get.find<FilmController>();
-    final ok = await Get.dialog<bool>(AlertDialog(
-      title: Text('Hapus film ${film.judul}?'),
-      actions: [
-        TextButton(
-            onPressed: () => kembali(hasil: false), child: const Text('BATAL')),
-        FilledButton(
-            onPressed: () => kembali(hasil: true), child: const Text('OK')),
-      ],
-    ));
+
+    final ok = await Get.dialog<bool>(
+      AlertDialog(
+        title: Text('Hapus film ${film.judul}?'),
+        content: const Text(
+          'Data film yang dihapus tidak dapat dikembalikan.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => kembali(hasil: false),
+            child: const Text('BATAL'),
+          ),
+          FilledButton(
+            onPressed: () => kembali(hasil: true),
+            child: const Text('HAPUS'),
+          ),
+        ],
+      ),
+    );
+
     if (ok == true) {
-      c.hapusFilm(film.id);
-      Get.snackbar('Dihapus', 'Film berhasil dihapus.',
-          backgroundColor: Colors.orange.shade100);
+      final berhasil = await c.hapusFilm(film.id);
+
+      if (berhasil) {
+        Get.snackbar(
+          'Dihapus',
+          'Film berhasil dihapus.',
+          backgroundColor: Colors.orange.shade100,
+        );
+      } else {
+        Get.snackbar(
+          'Gagal',
+          'Film gagal dihapus dari database.',
+          backgroundColor: Colors.red.shade100,
+        );
+      }
     }
   }
 
