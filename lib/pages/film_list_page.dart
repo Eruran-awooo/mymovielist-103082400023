@@ -53,6 +53,71 @@ class FilmListPage extends StatelessWidget {
     );
   }
 
+  Future<void> bukaEditFilm(BuildContext context, Film film) async {
+    final c = Get.find<FilmController>();
+    bool menyimpan = false;
+
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (sheetContext) {
+        return Padding(
+          padding: EdgeInsets.only(
+            bottom: MediaQuery.of(sheetContext).viewInsets.bottom,
+          ),
+          child: SafeArea(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Edit Film',
+                    style: TextStyle(
+                      fontSize: 22,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  FormFilm(
+                    film: film,
+                    onSimpan: (hasil) async {
+                      if (menyimpan) return;
+
+                      menyimpan = true;
+                      final berhasil = await c.updateFilm(hasil);
+                      menyimpan = false;
+
+                      if (!sheetContext.mounted) return;
+
+                      if (berhasil) {
+                        Navigator.pop(sheetContext);
+
+                        Get.snackbar(
+                          'Diperbarui',
+                          'Film berhasil diperbarui.',
+                          backgroundColor: Colors.blue.shade100,
+                        );
+                      } else {
+                        Get.snackbar(
+                          'Gagal',
+                          'Film gagal diperbarui.',
+                          backgroundColor: Colors.red.shade100,
+                        );
+                      }
+                    },
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
   Future<void> konfirmasiHapus(Film film) async {
     final c = Get.find<FilmController>();
 
@@ -115,10 +180,16 @@ class FilmListPage extends StatelessWidget {
             itemBuilder: (_, index) {
               final film = films[index];
               return KartuFilm(
-                  film: film,
-                  onTap: () => Get.to(() => FilmDetailPage(id: film.id)),
-                  onLongPress: () => Get.to(() => FilmEditPage(film: film)),
-                  onDoubleTap: () => konfirmasiHapus(film));
+                film: film,
+                onTap: () => Get.to(
+                  () => FilmDetailPage(id: film.id),
+                ),
+                onLongPress: () => Get.to(
+                  () => FilmEditPage(film: film),
+                ),
+                onDoubleTap: () => konfirmasiHapus(film),
+                onEdit: () => bukaEditFilm(context, film),
+              );
             },
           );
         })),
