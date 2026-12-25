@@ -4,6 +4,7 @@ import '../controllers/film_controller.dart';
 import '../utils/statistik.dart';
 import '../widgets/kartu_film.dart';
 import 'film_detail_page.dart';
+import 'rekomendasi_page.dart';
 
 // Statistik dan tiga film terakhir mengikuti RxList.
 class BerandaPage extends StatelessWidget {
@@ -48,6 +49,12 @@ class BerandaPage extends StatelessWidget {
               )),
             ),
           ]),
+          ListTile(
+            leading: const Icon(Icons.thumb_up_outlined),
+            title: const Text('Rekomendasi Film'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => Get.to(() => const RekomendasiPage()),
+          ),
           const Padding(
               padding: EdgeInsets.all(16),
               child: Text('Film Terbaru',
