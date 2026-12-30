@@ -1,6 +1,7 @@
 import 'package:path/path.dart' as p;
 import 'package:sqflite/sqflite.dart';
 import '../models/film.dart';
+import '../models/lokasi_nonton.dart';
 
 class DatabaseHelper {
   Database? _database;
@@ -20,8 +21,19 @@ class DatabaseHelper {
 
     final hasil = await openDatabase(
       lokasi,
-      version: 1,
-      onCreate: createTable,
+      version: 2,
+      onConfigure: (database) async {
+        await database.execute('PRAGMA foreign_keys = ON');
+      },
+      onCreate: (database, versi) async {
+        await createTable(database, versi);
+        await createTableLokasi(database);
+      },
+      onUpgrade: (database, versiLama, versiBaru) async {
+        if (versiLama < 2) {
+          await createTableLokasi(database);
+        }
+      },
     );
 
     _database = hasil;
@@ -94,5 +106,41 @@ class DatabaseHelper {
     if (jumlah != 1) {
       throw StateError('Film tidak ditemukan.');
     }
+  }
+
+  // Membuat tabel lokasi menonton.
+  Future<void> createTableLokasi(Database database) async {
+    await database.execute('''
+    CREATE TABLE lokasi_nonton (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      filmId TEXT NOT NULL,
+      address TEXT NOT NULL,
+      latitude REAL NOT NULL CHECK (latitude BETWEEN -90 AND 90),
+      longitude REAL NOT NULL CHECK (longitude BETWEEN -180 AND 180),
+      FOREIGN KEY (filmId) REFERENCES film(id) ON DELETE CASCADE
+    )
+  ''');
+  }
+
+// Menambahkan lokasi menonton.
+  Future<void> tambahLokasi(LokasiNonton lokasi) async {
+    final database = await db();
+
+    await database.insert(
+      'lokasi_nonton',
+      lokasi.toMap(),
+    );
+  }
+
+// Mengambil seluruh lokasi menonton.
+  Future<List<LokasiNonton>> bacaLokasi() async {
+    final database = await db();
+
+    final data = await database.query(
+      'lokasi_nonton',
+      orderBy: 'id DESC',
+    );
+
+    return data.map(LokasiNonton.fromMap).toList();
   }
 }
